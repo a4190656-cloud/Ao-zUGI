@@ -1,0 +1,243 @@
+```html
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>מצפן הזוגיות - שאלון בריאות זוגית</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Assistant', sans-serif; 
+            background-color: #ffffff;
+        }
+        .bg-turquoise { background-color: #06b6d4; }
+        .text-turquoise { color: #06b6d4; }
+        .border-turquoise { border-color: #06b6d4; }
+        .bg-warm-orange { background-color: #f97316; }
+        .text-warm-orange { color: #f97316; }
+        
+        .fade-in { animation: fadeIn 0.4s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .custom-shadow { shadow-lg shadow-cyan-500/20; }
+    </style>
+</head>
+<body class="text-slate-900 overflow-x-hidden">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        const App = () => {
+            const [step, setStep] = useState('intro');
+            const [currentIdx, setCurrentIdx] = useState(0);
+            const [answers, setAnswers] = useState([]);
+            const [score, setScore] = useState(0);
+
+            const logoUrl = "https://i.ibb.co/pB3Yp5jN/IMG-20260419-WA0041.jpg";
+            
+            const questions = [
+                { q: "עד כמה אתם מרגישים בטוחים לשתף את בן/בת הזוג בפחדים הכי עמוקים שלכם?", cat: "ביטחון רגשי" },
+                { q: "האם יש ביניכם הקשבה אמיתית מבלי להתפרץ לדברי השני?", cat: "תקשורת" },
+                { q: "באיזו מידה אתם מרגישים שבן/בת הזוג הם הכתובת הראשונה שלכם לשיתוף בחדשות טובות?", cat: "חברות" },
+                { q: "האם קיימת תחושת הוגנות מלאה בניהול המשימות והאחריות בבית?", cat: "שותפות" },
+                { q: "כמה אתם מצליחים לסיים ויכוחים בתחושה של פיוס ולא של 'ניצחון' של צד אחד?", cat: "קונפליקטים" },
+                { q: "באיזו מידה אתם מקדישים זמן לשיחה אינטימית ללא הסחות דעת (טלפונים, ילדים)?", cat: "זמן איכות" },
+                { q: "האם אתם מרגישים ביטחון מלא בנאמנות ובמחויבות של בן/בת הזוג?", cat: "אמון" },
+                { q: "באיזו מידה אתם מקבלים מילות הערכה ותודה על בסיס יומיומי?", cat: "הערכה" },
+                { q: "עד כמה אתם דוחפים ומעודדים זה את זו להצליח בתחומים האישיים?", cat: "תמיכה" },
+                { q: "האם אתם מרגישים סיפוק מהאינטימיות והקרבה הפיזית ביניכם?", cat: "אינטימיות" },
+                { q: "כמה אתם מרגישים שאתם יכולים להיות 'עצמכם' בלי צורך להרשים או להסתיר?", cat: "אותנטיות" },
+                { q: "באיזו מידה יש ביניכם הומור משותף שמשחרר מתחים?", cat: "חיוניות" },
+                { q: "האם קיימת הסכמה רחבה על הדרך שבה אתם רוצים לגדל משפחה או לנהל כסף?", cat: "ערכים" },
+                { q: "עד כמה אתם מרגישים שבן/בת הזוג באמת 'רואה' את המאמצים שלכם?", cat: "ראיית האחר" },
+                { q: "האם אתם מקבלים החלטות כלכליות משמעותיות בשיתוף פעולה מלא?", cat: "שותפות" },
+                { q: "כמה אתם מרגישים שבן/בת הזוג מכבדים אתכם גם כשיש ביניכם חילוקי דעות?", cat: "כבוד" },
+                { q: "באיזו מידה הזוגיות נותנת לכם כוח להתמודד עם קשיי היום-יום?", cat: "חיוניות" },
+                { q: "האם יש לכם תוכניות משותפות לעתיד שמעוררות בכם התרגשות?", cat: "חזון" },
+                { q: "באיזו מידה אתם נמנעים מביקורת פוגענית או הקטנה של הצד השני?", cat: "תקשורת" },
+                { q: "עד כמה אתם מאפשרים אחד לשנייה זמן עם חברים או תחביבים בנפרד?", cat: "מרחב אישי" },
+                { q: "האם אתם שומרים על מגע גופני מחבר (חיבוק, ליטוף) לא רק למטרות מין?", cat: "אינטימיות" },
+                { q: "כמה אתם מרגישים שבן/בת הזוג הוא 'הנמל הבטוח' שלכם?", cat: "ביטחון" },
+                { q: "באיזו מידה אתם לוקחים אחריות על טעויות שלכם ומתנצלים בכנות?", cat: "אחריות" },
+                { q: "האם אתם חשים גאווה בבן/בת הזוג שלכם?", cat: "הערכה" },
+                { q: "עד כמה אתם מרגישים שאין סודות משמעותיים ביניכם?", cat: "אמון" },
+                { q: "באיזו מידה אתם מגלים עניין אמיתי בחוויות שעבר השני במהלך היום?", cat: "חברות" },
+                { q: "האם אתם יוזמים שינויים וריגושים כדי לא לשקוע בשגרה משעממת?", cat: "התפתחות" },
+                { q: "באיזו מידה אתם מרגישים שהתקשורת ביניכם יעילה ומקדמת?", cat: "תקשורת" },
+                { q: "עד כמה אתם משוכנעים שהקשר הזה הוא הדבר הכי חשוב בחייכם?", cat: "מחויבות" },
+                { q: "כמה אתם מרגישים שלמים עם הבחירה בבן/בת הזוג שלכם היום?", cat: "שביעות רצון" }
+            ];
+
+            const options = [
+                { text: "מעט מאוד / בכלל לא", val: 1 },
+                { text: "לפעמים / במידה חלקית", val: 2 },
+                { text: "במידה רבה", val: 3 },
+                { text: "במידה רבה מאוד / תמיד", val: 4 }
+            ];
+
+            const next = (val) => {
+                const newAns = [...answers, val];
+                setAnswers(newAns);
+                if (currentIdx < questions.length - 1) {
+                    setCurrentIdx(currentIdx + 1);
+                } else {
+                    const total = newAns.reduce((a, b) => a + b, 0);
+                    setScore(total);
+                    setStep('results');
+                }
+            };
+
+            const getFeedback = () => {
+                if (score >= 105) return {
+                    title: "זוגיות בעוצמה גבוהה!",
+                    text: "אתם נמצאים במקום שבו רבים שואפים להיות. הקשר שלכם מאופיין בסינרגיה, כבוד ואהבה עמוקה.",
+                    tools: ["צרו יחד פרויקט משותף חדש (תחביב, עסק או טיול) כדי להמשיך לצמוח.", "תרגלו 'הודיה יומית' - כל ערב אמרו אחד לשנייה דבר אחד ספציפי שאתם מוקירים מהיום הזה.", "שתפו את הידע שלכם - אתם מודל לחיקוי עבור זוגות אחרים."]
+                };
+                if (score >= 80) return {
+                    title: "זוגיות טובה עם פוטנציאל לדיוק",
+                    text: "יש לכם יסודות חזקים, אבל השגרה אולי התחילה לכרסם במקומות מסוימים.",
+                    tools: ["קבעו 'דייט שבועי' קדוש ביומן - ללא הסחות דעת וללא שיחות על עבודה או לוגיסטיקה.", "נהלו שיחת 'צורך מול רצון': כל אחד יגדיר צורך רגשי אחד שהוא זקוק לו יותר כרגע.", "הגדילו את המגע הפיזי הקטן - חיבוקים ארוכים של 20 שניות לפחות פעמיים ביום."]
+                };
+                return {
+                    title: "זוגיות הדורשת עבודת עומק",
+                    text: "הציון מעיד על הצטברות של משקעים או ריחוק. זה הזמן לעצור ולהשקיע בבנייה מחדש.",
+                    tools: ["התחילו בשיחה פתוחה שבה רק מקשיבים: 10 דקות לכל צד ללא תגובה.", "הגדירו 'מרחב בטוח' שבו מותר להגיד הכל בלי שהצד השני יפגע או יתקוף.", "שקלו ייעוץ זוגי מקצועי שייתן לכם כלים לפרק את המוקשים שהצטברו."]
+                };
+            };
+
+            return (
+                <div className="max-w-xl mx-auto min-h-screen flex flex-col px-4 py-8">
+                    {/* Brand Header */}
+                    <header className="flex flex-col items-center mb-12">
+                        <div className="relative">
+                            <div className="absolute inset-0 bg-turquoise opacity-20 blur-2xl rounded-full"></div>
+                            <img src={logoUrl} className="w-28 h-28 rounded-full shadow-[0_0_20px_rgba(6,182,212,0.5)] border-4 border-black relative z-10" alt="Logo" />
+                        </div>
+                        <h1 className="text-3xl font-black text-black mt-6 tracking-tighter uppercase">מצפן הזוגיות</h1>
+                        <div className="flex gap-1 mt-1">
+                            <div className="w-8 h-1 bg-turquoise rounded-full"></div>
+                            <div className="w-3 h-1 bg-warm-orange rounded-full"></div>
+                        </div>
+                    </header>
+
+                    <main className="flex-grow">
+                        {step === 'intro' && (
+                            <div className="fade-in bg-black text-white p-10 rounded-[40px] shadow-2xl relative overflow-hidden">
+                                <div className="absolute top-0 right-0 w-32 h-32 bg-turquoise opacity-10 rounded-full -mr-10 -mt-10"></div>
+                                <h2 className="text-2xl font-bold mb-4 relative z-10">האם הזוגיות שלכם באמת בריאה?</h2>
+                                <p className="text-slate-300 leading-relaxed mb-8 relative z-10">
+                                    בנינו עבורכם כלי אבחון מעמיק של 30 שאלות שיחשוף את החוזקות שלכם ואת הנקודות שדורשות תשומת לב.
+                                </p>
+                                <button onClick={() => setStep('quiz')} 
+                                    className="w-full bg-turquoise hover:bg-cyan-400 text-black py-5 rounded-2xl font-black text-lg transition-all transform hover:scale-[1.02] shadow-[0_10px_20px_rgba(6,182,212,0.3)] flex items-center justify-center gap-2">
+                                    בואו נתחיל באבחון
+                                </button>
+                                <p className="text-center mt-6 text-slate-500 text-xs font-bold">השאלון אנונימי ופרטי לחלוטין</p>
+                            </div>
+                        )}
+
+                        {step === 'quiz' && (
+                            <div className="fade-in">
+                                {/* Progress Section */}
+                                <div className="mb-10">
+                                    <div className="flex justify-between items-end mb-3">
+                                        <div className="bg-black text-white px-3 py-1 rounded-lg text-[10px] font-bold tracking-widest uppercase">
+                                            {questions[currentIdx].cat}
+                                        </div>
+                                        <span className="text-sm font-bold text-slate-400">שאלה {currentIdx + 1} / 30</span>
+                                    </div>
+                                    <div className="w-full bg-slate-100 h-3 rounded-full overflow-hidden border border-slate-200">
+                                        <div className="h-full bg-turquoise transition-all duration-500" 
+                                             style={{width: `${((currentIdx + 1) / questions.length) * 100}%`}}></div>
+                                    </div>
+                                </div>
+
+                                {/* Question Area */}
+                                <div className="mb-10">
+                                    <h3 className="text-2xl font-bold text-black leading-tight text-center px-2">
+                                        {questions[currentIdx].q}
+                                    </h3>
+                                </div>
+
+                                {/* Answers Grid */}
+                                <div className="grid gap-4">
+                                    {options.map((o, i) => (
+                                        <button key={i} onClick={() => next(o.val)}
+                                            className="w-full text-right p-5 rounded-2xl border-2 border-slate-100 hover:border-turquoise hover:bg-cyan-50 transition-all font-bold flex justify-between items-center group shadow-sm hover:shadow-md">
+                                            <span className="text-slate-700 group-hover:text-black">{o.text}</span>
+                                            <div className="w-5 h-5 rounded-full border-2 border-slate-200 group-hover:bg-turquoise group-hover:border-turquoise transition-all"></div>
+                                        </button>
+                                    ))}
+                                </div>
+                                
+                                {currentIdx > 0 && (
+                                    <button onClick={() => {
+                                        setCurrentIdx(currentIdx - 1);
+                                        setAnswers(answers.slice(0, -1));
+                                    }} className="mt-8 mx-auto block text-slate-400 text-sm font-bold hover:text-black transition-colors">
+                                        חזרה לשאלה הקודמת
+                                    </button>
+                                )}
+                            </div>
+                        )}
+
+                        {step === 'results' && (
+                            <div className="fade-in">
+                                <div className="text-center mb-10 bg-black text-white p-10 rounded-[40px] shadow-2xl relative">
+                                    <div className="absolute -top-6 left-1/2 -translate-x-1/2 bg-warm-orange text-black font-black px-6 py-2 rounded-full shadow-lg">
+                                        התוצאה שלכם: {score}/120
+                                    </div>
+                                    <h2 className="text-3xl font-black mb-4 mt-4 text-turquoise uppercase tracking-tight">{getFeedback().title}</h2>
+                                    <p className="text-slate-300 text-lg">{getFeedback().text}</p>
+                                </div>
+
+                                <div className="space-y-6">
+                                    <h3 className="font-black text-xl text-black flex items-center gap-2">
+                                        <span className="w-8 h-8 bg-warm-orange rounded-lg flex items-center justify-center text-white">!</span>
+                                        כלים פרקטיים לשיפור:
+                                    </h3>
+                                    <div className="grid gap-4">
+                                        {getFeedback().tools.map((t, i) => (
+                                            <div key={i} className="flex gap-5 bg-white p-6 rounded-3xl border-2 border-slate-50 shadow-sm hover:shadow-md transition-shadow">
+                                                <div className="bg-turquoise text-black w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center font-black">{i+1}</div>
+                                                <p className="text-slate-800 font-semibold leading-relaxed">{t}</p>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                <div className="mt-12 space-y-4">
+                                    <button onClick={() => window.location.reload()}
+                                        className="w-full py-5 bg-black text-white rounded-2xl font-black hover:bg-slate-800 transition-all flex items-center justify-center gap-3">
+                                        ביצוע אבחון חוזר
+                                    </button>
+                                    <button className="w-full py-4 text-turquoise font-black border-2 border-turquoise rounded-2xl hover:bg-cyan-50 transition-all">
+                                        שיתוף התוצאה עם בן/בת הזוג
+                                    </button>
+                                </div>
+                            </div>
+                        )}
+                    </main>
+
+                    <footer className="mt-16 text-center">
+                        <p className="text-slate-400 text-[10px] font-bold uppercase tracking-[0.2em]">
+                            © {new Date().getFullYear()} מצפן הזוגיות | כל הזכויות שמורות
+                        </p>
+                    </footer>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
+
+```
